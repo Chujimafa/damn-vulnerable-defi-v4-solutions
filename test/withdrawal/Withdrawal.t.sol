@@ -29,6 +29,19 @@ contract WithdrawalChallenge is Test {
     L1Forwarder l1Forwarder;
     L1Gateway l1Gateway;
 
+    struct MessageData {
+        bytes32 id;
+        uint256 nonce;
+        address caller;
+        address target;
+        uint256 timestamp;
+        bytes data; 
+    }
+
+    struct Log {
+        bytes32[] topics;
+        bytes data;}
+
     modifier checkSolvedByPlayer() {
         vm.startPrank(player, player);
         _;
@@ -89,7 +102,74 @@ contract WithdrawalChallenge is Test {
      * CODE YOUR SOLUTION HERE
      */
     function test_withdrawal() public checkSolvedByPlayer {
+        console.log("test_withdrawal");
+        MessageData[] memory messages = getInfoFromJson();
+   
+        revert();
+        _isSolved();
         
+    }
+
+    function getInfoFromJson() internal view returns (MessageData[] memory) {
+
+        string memory json = vm.readFile("test/withdrawal/withdrawals.json");
+        // JSON Parsing / Deserialization
+        bytes memory encodedLogs = vm.parseJson(json);
+        Log[] memory rawLogs = abi.decode(encodedLogs, (Log[]));
+
+        MessageData[] memory messages = new MessageData[](rawLogs.length);
+        for(uint256 i = 0; i < rawLogs.length; i++) {
+            (bytes32 id, uint256 timestamp, bytes memory message) = abi.decode(
+            rawLogs[i].data, 
+            (bytes32, uint256, bytes)
+        );
+            messages[i] = MessageData({
+                id: id,
+                nonce: uint256(rawLogs[i].topics[1]),
+                caller: address(uint160(uint256(rawLogs[i].topics[2]))),
+                target: address(uint160(uint256(rawLogs[i].topics[3]))),
+                timestamp: timestamp,
+                data: message
+            });
+
+           ///////////console.log///////////////
+           bytes4 selector = bytes4(message);
+           bytes memory payload = new bytes(message.length - 4);
+            for (uint256 j = 0; j < payload.length; j++) {
+                payload[j] = message[j + 4];
+            }
+            
+            (address to, uint256 amount) = abi.decode(payload, (address, uint256));
+            console.log("Index:", i);
+            console.log("Log Target (L1):", messages[i].target);
+            console.log("selector:", vm.toString(selector));
+            console.log("Data 'to':    ", to);
+            console.log("Data 'amount':", amount);
+            
+//              Index: 0
+//   Log Target (L1): 0xfF2Bd636B9Fc89645C2D336aeaDE2E4AbaFe1eA5
+//   selector: 0x01210a3800000000000000000000000000000000000000000000000000000000
+//   Data 'to':     0x0000000000000000000000000000000000000000
+//   Data 'amount': 288483288054367906220850725411644340988520946374
+//   Index: 1
+//   Log Target (L1): 0xfF2Bd636B9Fc89645C2D336aeaDE2E4AbaFe1eA5
+//   selector: 0x01210a3800000000000000000000000000000000000000000000000000000000
+//   Data 'to':     0x0000000000000000000000000000000000000001
+//   Data 'amount': 168927009270134003651979802273137161033195330878
+//   Index: 2
+//   Log Target (L1): 0xfF2Bd636B9Fc89645C2D336aeaDE2E4AbaFe1eA5
+//   selector: 0x01210a3800000000000000000000000000000000000000000000000000000000
+//   Data 'to':     0x0000000000000000000000000000000000000002
+//   Data 'amount': 1337495327648242980495242236824210641196093699296
+//   Index: 3
+//   Log Target (L1): 0xfF2Bd636B9Fc89645C2D336aeaDE2E4AbaFe1eA5
+//   selector: 0x01210a3800000000000000000000000000000000000000000000000000000000
+//   Data 'to':     0x0000000000000000000000000000000000000003
+//   Data 'amount': 588676573234692998751077923129112623659059952987
+        
+        }
+        return messages;
+
     }
 
     /**
