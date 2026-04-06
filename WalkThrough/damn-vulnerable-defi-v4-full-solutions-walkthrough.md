@@ -886,7 +886,7 @@ The resulting log structure is as follows:
 //   Final Receiver   : 0xea475d60c118d7058beF4bDd9c32bA51139a74e0
 //   Final Amount     : 999000000000000000000000
 //   -----------------------------------------
-```s
+```
 
 > In the `finalizeWithdrawal` function, the protocol **marks the withdrawal as finalized regardless of whether the external call succeeds**. We provide the correct information to mark the withdrawal as finalized while ensuring the transfer fails due to insufficient balance.
 
