@@ -92,8 +92,7 @@ contract UnstoppableChallenge is Test {
      */
     function test_unstoppable() public checkSolvedByPlayer {
         // transfer some token in to vault make convertToShares(totalSupply) != balanceBefore
-        token.transfer(address(vault),1e18);
-       
+        token.transfer(address(vault), 1e18);
     }
 
     /**

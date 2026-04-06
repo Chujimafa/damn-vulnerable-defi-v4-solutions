@@ -67,10 +67,7 @@ contract CurvyPuppetChallenge is Test {
 
         // Deploy the lending contract. It will offer LP tokens, accepting DVT as collateral.
         lending = new CurvyPuppetLending({
-            _collateralAsset: address(dvt),
-            _curvePool: curvePool,
-            _permit2: permit2,
-            _oracle: oracle
+            _collateralAsset: address(dvt), _curvePool: curvePool, _permit2: permit2, _oracle: oracle
         });
 
         // Fund treasury account with WETH and approve player's expenses
@@ -160,18 +157,16 @@ contract CurvyPuppetChallenge is Test {
      */
     function test_curvyPuppet() public checkSolvedByPlayer {
         // get the money from treasury
-        weth.transferFrom(treasury ,player, TREASURY_WETH_BALANCE);
-        IERC20(curvePool.lp_token()).transferFrom(treasury ,player, TREASURY_LP_BALANCE);
+        weth.transferFrom(treasury, player, TREASURY_WETH_BALANCE);
+        IERC20(curvePool.lp_token()).transferFrom(treasury, player, TREASURY_LP_BALANCE);
         // withdraw weth to eth
         weth.withdraw(TREASURY_WETH_BALANCE);
 
         // send eth and lp tokens to attacker
-        CurvyPuppetAttacker attack = new CurvyPuppetAttacker{value:TREASURY_WETH_BALANCE}( treasury,alice, bob, charlie, dvt, lending, oracle);
+        CurvyPuppetAttacker attack =
+            new CurvyPuppetAttacker{value: TREASURY_WETH_BALANCE}(treasury, alice, bob, charlie, dvt, lending, oracle);
         IERC20(curvePool.lp_token()).transfer(address(attack), TREASURY_LP_BALANCE);
         attack.run();
-        
- 
-        
     }
 
     /**
@@ -197,6 +192,4 @@ contract CurvyPuppetChallenge is Test {
         assertEq(IERC20(curvePool.lp_token()).balanceOf(player), 0, "Player still has LP tokens");
     }
 }
-
-
 

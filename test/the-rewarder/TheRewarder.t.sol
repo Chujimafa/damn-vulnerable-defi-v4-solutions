@@ -66,17 +66,13 @@ contract TheRewarderChallenge is Test {
         // Create DVT distribution
         dvt.approve(address(distributor), TOTAL_DVT_DISTRIBUTION_AMOUNT);
         distributor.createDistribution({
-            token: IERC20(address(dvt)),
-            newRoot: dvtRoot,
-            amount: TOTAL_DVT_DISTRIBUTION_AMOUNT
+            token: IERC20(address(dvt)), newRoot: dvtRoot, amount: TOTAL_DVT_DISTRIBUTION_AMOUNT
         });
 
         // Create WETH distribution
         weth.approve(address(distributor), TOTAL_WETH_DISTRIBUTION_AMOUNT);
         distributor.createDistribution({
-            token: IERC20(address(weth)),
-            newRoot: wethRoot,
-            amount: TOTAL_WETH_DISTRIBUTION_AMOUNT
+            token: IERC20(address(weth)), newRoot: wethRoot, amount: TOTAL_WETH_DISTRIBUTION_AMOUNT
         });
 
         // Let's claim rewards for Alice.
@@ -154,7 +150,8 @@ contract TheRewarderChallenge is Test {
         bytes32[] memory wethLeaves = _loadRewards("/test/the-rewarder/weth-distribution.json");
         // 1. get player's index and amount
         (uint256 dvtAmount, uint256 dvtIndex) = _findAMountUndIndex("/test/the-rewarder/dvt-distribution.json", player);
-        (uint256 wethAmount, uint256 wethIndex) = _findAMountUndIndex("/test/the-rewarder/weth-distribution.json", player);
+        (uint256 wethAmount, uint256 wethIndex) =
+            _findAMountUndIndex("/test/the-rewarder/weth-distribution.json", player);
         // 2. prepare claims
         // get the attack times so can drain the pool but not revert, because it allowed left some dust
         uint256 dvtAttackNumber = TOTAL_DVT_DISTRIBUTION_AMOUNT / dvtAmount;
@@ -164,13 +161,15 @@ contract TheRewarderChallenge is Test {
         tokensToClaim[1] = IERC20(address(weth));
 
         // get the valid Claims information
-        
-        Claim memory claimdvt = Claim({batchNumber: 0, amount: dvtAmount, tokenIndex: 0, proof: merkle.getProof(dvtLeaves, dvtIndex)});
-        Claim memory claimweth = Claim({batchNumber: 0, amount: wethAmount, tokenIndex: 1, proof: merkle.getProof(wethLeaves, wethIndex)});
 
-        // make a claim[] with same claims number as dvt and weth        
+        Claim memory claimdvt =
+            Claim({batchNumber: 0, amount: dvtAmount, tokenIndex: 0, proof: merkle.getProof(dvtLeaves, dvtIndex)});
+        Claim memory claimweth =
+            Claim({batchNumber: 0, amount: wethAmount, tokenIndex: 1, proof: merkle.getProof(wethLeaves, wethIndex)});
+
+        // make a claim[] with same claims number as dvt and weth
         Claim[] memory claimsPlayer = new Claim[](dvtAttackNumber + wethAttackNumber);
-        for (uint256 i=0; i<dvtAttackNumber + wethAttackNumber; i++){
+        for (uint256 i = 0; i < dvtAttackNumber + wethAttackNumber; i++) {
             if (i < dvtAttackNumber) {
                 claimsPlayer[i] = claimdvt;
             } else {
@@ -184,7 +183,6 @@ contract TheRewarderChallenge is Test {
         dvt.transfer(recovery, dvt.balanceOf(player));
         weth.transfer(recovery, weth.balanceOf(player));
     }
-
 
     /**
      * CHECKS SUCCESS CONDITIONS - DO NOT TOUCH
@@ -207,9 +205,6 @@ contract TheRewarderChallenge is Test {
         );
     }
 
-
-
-
     struct Reward {
         address beneficiary;
         uint256 amount;
@@ -227,16 +222,20 @@ contract TheRewarderChallenge is Test {
         }
     }
 
-     /////////// Helper Function ////////////
-    function _findAMountUndIndex(string memory path, address user) private view returns(uint256 amount, uint256 index){
-         Reward[] memory rewards =
-        abi.decode(vm.parseJson(vm.readFile(string.concat(vm.projectRoot(), path))), (Reward[]));
+    /////////// Helper Function ////////////
+    function _findAMountUndIndex(string memory path, address user)
+        private
+        view
+        returns (uint256 amount, uint256 index)
+    {
+        Reward[] memory rewards = abi.decode(
+            vm.parseJson(vm.readFile(string.concat(vm.projectRoot(), path))), (Reward[])
+        );
         for (uint256 i = 0; i < rewards.length; i++) {
-            if(rewards[i].beneficiary == user){
+            if (rewards[i].beneficiary == user) {
                 return (rewards[i].amount, i);
+            }
         }
     }
 }
-}
-
 
